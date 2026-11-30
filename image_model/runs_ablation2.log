@@ -1,0 +1,21 @@
+photo cache ready (0s)
+frozen_aug_cos_e12: dev photos 38,477, holdout photos 10,546, device mps, args {'tag': 'frozen_aug_cos_e12', 'folds': [0], 'mode': 'frozen', 'aug': 1, 'sched': 'cosine', 'epochs': 12, 'patience': 3, 'size': 160, 'bs': 64, 'lr': 0.0001, 'lr_head': 0.001, 'wd': 0.0001, 'max_photos': 6, 'limit': None, 'predict_holdout': True}
+{'fold': 0, 'epoch': 1, 'train_loss': 0.6897, 'inner_val_loss': 0.5749, 'inner_val_listing_rmse': 1.1297, 'inner_val_listing_spearman': 0.2901, 'lr_body': np.float64(0.001), 'seconds': 19.0444}
+{'fold': 0, 'epoch': 2, 'train_loss': 0.5628, 'inner_val_loss': 0.5616, 'inner_val_listing_rmse': 1.1064, 'inner_val_listing_spearman': 0.3287, 'lr_body': np.float64(0.001), 'seconds': 18.5165}
+{'fold': 0, 'epoch': 3, 'train_loss': 0.5559, 'inner_val_loss': 0.5618, 'inner_val_listing_rmse': 1.1127, 'inner_val_listing_spearman': 0.3457, 'lr_body': np.float64(0.0009), 'seconds': 18.492}
+{'fold': 0, 'epoch': 4, 'train_loss': 0.545, 'inner_val_loss': 0.5535, 'inner_val_listing_rmse': 1.0979, 'inner_val_listing_spearman': 0.3469, 'lr_body': np.float64(0.0008), 'seconds': 18.3926}
+{'fold': 0, 'epoch': 5, 'train_loss': 0.5471, 'inner_val_loss': 0.5575, 'inner_val_listing_rmse': 1.1074, 'inner_val_listing_spearman': 0.3408, 'lr_body': np.float64(0.0007), 'seconds': 18.6241}
+{'fold': 0, 'epoch': 6, 'train_loss': 0.5446, 'inner_val_loss': 0.5531, 'inner_val_listing_rmse': 1.1016, 'inner_val_listing_spearman': 0.3501, 'lr_body': np.float64(0.0005), 'seconds': 18.5207}
+{'fold': 0, 'epoch': 7, 'train_loss': 0.543, 'inner_val_loss': 0.5598, 'inner_val_listing_rmse': 1.1175, 'inner_val_listing_spearman': 0.3498, 'lr_body': np.float64(0.0004), 'seconds': 18.6536}
+{'fold': 0, 'epoch': 8, 'train_loss': 0.5387, 'inner_val_loss': 0.5518, 'inner_val_listing_rmse': 1.1064, 'inner_val_listing_spearman': 0.3414, 'lr_body': np.float64(0.0003), 'seconds': 18.709}
+{'fold': 0, 'epoch': 9, 'train_loss': 0.5375, 'inner_val_loss': 0.5548, 'inner_val_listing_rmse': 1.105, 'inner_val_listing_spearman': 0.3371, 'lr_body': np.float64(0.0002), 'seconds': 18.421}
+early stop
+photo cache ready (0s)
+partial_aug_cos_lr3e5: dev photos 38,477, holdout photos 10,546, device mps, args {'tag': 'partial_aug_cos_lr3e5', 'folds': [0], 'mode': 'partial', 'aug': 1, 'sched': 'cosine', 'epochs': 8, 'patience': 2, 'size': 160, 'bs': 64, 'lr': 3e-05, 'lr_head': 0.001, 'wd': 0.0001, 'max_photos': 6, 'limit': None, 'predict_holdout': True}
+{'fold': 0, 'epoch': 1, 'train_loss': 0.6836, 'inner_val_loss': 0.5615, 'inner_val_listing_rmse': 1.1084, 'inner_val_listing_spearman': 0.3221, 'lr_body': np.float64(0.0), 'seconds': 24.6646}
+{'fold': 0, 'epoch': 2, 'train_loss': 0.53, 'inner_val_loss': 0.5631, 'inner_val_listing_rmse': 1.1215, 'inner_val_listing_spearman': 0.3255, 'lr_body': np.float64(0.0), 'seconds': 24.096}
+{'fold': 0, 'epoch': 3, 'train_loss': 0.5027, 'inner_val_loss': 0.5652, 'inner_val_listing_rmse': 1.1142, 'inner_val_listing_spearman': 0.3225, 'lr_body': np.float64(0.0), 'seconds': 24.3719}
+{'fold': 0, 'epoch': 4, 'train_loss': 0.4821, 'inner_val_loss': 0.571, 'inner_val_listing_rmse': 1.1228, 'inner_val_listing_spearman': 0.3295, 'lr_body': np.float64(0.0), 'seconds': 24.8481}
+{'fold': 0, 'epoch': 5, 'train_loss': 0.4584, 'inner_val_loss': 0.5678, 'inner_val_listing_rmse': 1.119, 'inner_val_listing_spearman': 0.3138, 'lr_body': np.float64(0.0), 'seconds': 24.4074}
+{'fold': 0, 'epoch': 6, 'train_loss': 0.4393, 'inner_val_loss': 0.5729, 'inner_val_listing_rmse': 1.1202, 'inner_val_listing_spearman': 0.3176, 'lr_body': np.float64(0.0), 'seconds': 24.1245}
+early stop

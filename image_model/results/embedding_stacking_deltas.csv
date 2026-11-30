@@ -1,0 +1,4 @@
+model,vs,delta_qwk,lo,hi
+metadata + count + ridge-stacked embedding,metadata + count + PCA32 (03 baseline),0.008341505929629345,-0.0026114944305567376,0.019969836613374033
+metadata + count + PCA32 + ridge-stacked,metadata + count + PCA32 (03 baseline),-0.003003179507641396,-0.01325453963472536,0.007634805882821761
+all photo features + ridge-stacked,all photo features (03 baseline),-0.0061868711721767555,-0.014680440332405262,0.0027509779918185743
