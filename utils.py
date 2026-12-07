@@ -740,3 +740,254 @@ def grouped_permutation_importance(pipe, X: pd.DataFrame, y, groups: dict = None
     out = pd.DataFrame(rows).sort_values("importance", ascending=False).reset_index(drop=True)
     out.attrs["baseline_score"] = base
     return out
+
+
+# ---------------------------------------------------------------------------
+# PetFinder: data, splits, image features (separate branch; never merged with Austin)
+# ---------------------------------------------------------------------------
+PETFINDER_DIR = DATA_DIR / "petfinder"
+PETFINDER_FEATURES_PATH = PROCESSED_DIR / "petfinder_image_features.parquet"
+PETFINDER_EMBEDDINGS_PATH = PROCESSED_DIR / "petfinder_embeddings.npz"
+SPEED_LABELS = [0, 1, 2, 3, 4]  # same day, 1-7, 8-30, 31-90 days, not adopted by 100
+
+
+def load_petfinder() -> pd.DataFrame:
+    return pd.read_csv(PETFINDER_DIR / "train.csv")
+
+
+def petfinder_holdout_split(df: pd.DataFrame):
+    """80/20 dev / holdout, grouped by rescuer and stratified by AdoptionSpeed.
+    PetFinder has no dates, so a time split is impossible."""
+    from sklearn.model_selection import StratifiedGroupKFold
+    cv = StratifiedGroupKFold(5, shuffle=True, random_state=SEED)
+    dev, hold = next(cv.split(df, df["AdoptionSpeed"], df["RescuerID"]))
+    return df.iloc[dev].reset_index(drop=True), df.iloc[hold].reset_index(drop=True)
+
+
+def handcrafted_image_features(img) -> dict:
+    """Technical photo features from a PIL image. Pixel statistics use a copy with
+    the long side at 256 px, so sharpness is comparable across resolutions."""
+    from PIL import Image
+    w, h = img.size
+    rgb = img.convert("RGB")
+    s = 256 / max(w, h)
+    small = rgb.resize((max(3, round(w * s)), max(3, round(h * s))), Image.BILINEAR)
+    a = np.asarray(small, dtype=np.float32)
+    g = a @ np.array([.299, .587, .114], dtype=np.float32)
+    lap = g[:-2, 1:-1] + g[2:, 1:-1] + g[1:-1, :-2] + g[1:-1, 2:] - 4 * g[1:-1, 1:-1]
+    rg, yb = a[..., 0] - a[..., 1], (a[..., 0] + a[..., 1]) / 2 - a[..., 2]
+    mx, mn = a.max(2), a.min(2)
+    return {"megapixels": w * h / 1e6, "aspect": w / h,
+            "brightness": float(g.mean()), "contrast": float(g.std()),
+            "sharpness": float(np.log1p(lap.var())),
+            "saturation": float(((mx - mn) / np.maximum(mx, 1)).mean()),
+            "colorfulness": float(np.hypot(rg.std(), yb.std()) + .3 * np.hypot(rg.mean(), yb.mean())),
+            "dark_share": float((g < 25).mean()), "blown_share": float((g > 245).mean())}
+
+
+def detection_features(boxes, labels, scores, w: int, h: int) -> dict:
+    """Summarize COCO detections (person=1, cat=17, dog=18), score >= 0.5."""
+    boxes, labels, scores = map(np.asarray, (boxes, labels, scores))
+    k = scores >= .5
+    pet = k & np.isin(labels, [17, 18])
+    out = {"n_pets": int(pet.sum()), "n_people": int((k & (labels == 1)).sum()),
+           "pet_found": int(pet.any()), "pet_score": 0., "pet_area": 0., "pet_offcenter": np.nan}
+    if pet.any():
+        b = boxes[pet]
+        area = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
+        i = int(area.argmax())
+        cx, cy = (b[i, 0] + b[i, 2]) / 2 / w, (b[i, 1] + b[i, 3]) / 2 / h
+        out.update(pet_score=float(scores[pet][i]), pet_area=float(area[i] / (w * h)),
+                   pet_offcenter=float(np.hypot(cx - .5, cy - .5)))
+    return out
+
+
+class ImageFeatureExtractor:
+    """Handcrafted + COCO pet detection + ResNet-18 embedding (512-d), all pretrained."""
+
+    def __init__(self, device: str | None = None):
+        import torch
+        import torchvision.models as tm
+        from torchvision.models import detection as td
+        self.torch = torch
+        self.device = device or ("mps" if torch.backends.mps.is_available() else "cpu")
+        rw = tm.ResNet18_Weights.DEFAULT
+        self.cnn = tm.resnet18(weights=rw)
+        self.cnn.fc = torch.nn.Identity()
+        self.cnn = self.cnn.eval().to(self.device)
+        self.tf = rw.transforms()
+        self.det = td.fasterrcnn_mobilenet_v3_large_320_fpn(
+            weights=td.FasterRCNN_MobileNet_V3_Large_320_FPN_Weights.DEFAULT).eval().to(self.device)
+
+    def __call__(self, imgs: list):
+        """imgs: list of RGB PIL images -> (list of feature dicts, embeddings array)."""
+        from torchvision.transforms.functional import to_tensor
+        torch = self.torch
+        with torch.inference_mode():
+            emb = self.cnn(torch.stack([self.tf(i) for i in imgs]).to(self.device)).cpu().numpy()
+            # One photo at a time: batch padding changes detections, and the
+            # dashboard scores single uploads.
+            det = [{k: v.cpu() for k, v in self.det([to_tensor(i).to(self.device)])[0].items()}
+                   for i in imgs]
+        rows = [{**handcrafted_image_features(i),
+                 **detection_features(d["boxes"].numpy(), d["labels"].numpy(), d["scores"].numpy(), *i.size)}
+                for i, d in zip(imgs, det)]
+        return rows, emb
+
+
+def build_petfinder_image_features(limit: int | None = None, batch: int = 32, save: bool = True):
+    """Per-image features for all training photos, cached under data/processed/."""
+    import hashlib
+    from concurrent.futures import ThreadPoolExecutor
+    from PIL import Image
+    files = sorted((PETFINDER_DIR / "train_images").glob("*.jpg"))[:limit]
+    ex = ImageFeatureExtractor()
+
+    def read(f):
+        return hashlib.md5(f.read_bytes()).hexdigest(), Image.open(f).convert("RGB")
+
+    rows, embs = [], []
+    with ThreadPoolExecutor(8) as pool:
+        for s in range(0, len(files), batch):
+            chunk = files[s:s + batch]
+            md5, imgs = zip(*pool.map(read, chunk))
+            r, e = ex(list(imgs))
+            for f, m, d in zip(chunk, md5, r):
+                pid, num = f.stem.rsplit("-", 1)
+                rows.append({"PetID": pid, "photo_num": int(num), "md5": m, **d})
+            embs.append(e.astype(np.float16))
+            if (s // batch) % 100 == 0:
+                print(f"{s + len(chunk):,}/{len(files):,}", flush=True)
+    df, emb = pd.DataFrame(rows), np.concatenate(embs)
+    if save:
+        df.to_parquet(PETFINDER_FEATURES_PATH, index=False)
+        np.savez_compressed(PETFINDER_EMBEDDINGS_PATH, emb=emb)
+    return df, emb
+
+
+# --- photo quality score ----------------------------------------------------
+def _quality_components(img: pd.DataFrame) -> pd.DataFrame:
+    """Higher = better, by general photography convention. Chosen a priori: no
+    adoption outcome is used, so relating the score to adoption is not circular."""
+    return pd.DataFrame({
+        "sharpness": img["sharpness"],
+        "resolution": img["megapixels"],
+        "contrast": img["contrast"],
+        "exposure": -(img["brightness"] - 128).abs(),
+        "no_clipping": -(img["dark_share"] + img["blown_share"]),
+        "pet_clarity": img["pet_score"],
+        "pet_prominence": img["pet_area"].clip(upper=.6),
+    }, index=img.index)
+
+
+def fit_quality_reference(img: pd.DataFrame, n: int = 201) -> dict:
+    """Quantile table per component (fit on dev photos only; JSON-serializable)."""
+    comp = _quality_components(img)
+    return {c: np.quantile(comp[c], np.linspace(0, 1, n)).tolist() for c in comp}
+
+
+def photo_quality_score(img: pd.DataFrame, reference: dict) -> pd.Series:
+    """0-100: mean percentile of the components against the reference photos."""
+    comp = _quality_components(img)
+    pct = [(np.searchsorted(q, comp[c], "left") + np.searchsorted(q, comp[c], "right"))
+           / (2 * len(q)) for c, q in reference.items()]
+    return pd.Series(100 * np.mean(pct, axis=0), index=img.index, name="quality")
+
+
+# --- listing table ----------------------------------------------------------
+PF_CATEGORICAL = ["Type", "Breed1", "Breed2", "Gender", "Color1", "Color2", "Color3", "MaturitySize",
+                  "FurLength", "Vaccinated", "Dewormed", "Sterilized", "Health", "State"]
+PF_META = ["Age", "Quantity", "Fee", "has_name", "desc_len", "is_pure"] + PF_CATEGORICAL
+PF_COUNT = ["PhotoAmt", "VideoAmt"]
+_PF_TECH = ["megapixels", "aspect", "brightness", "contrast", "sharpness", "saturation",
+            "colorfulness", "dark_share", "blown_share"]
+_PF_DET = ["n_pets", "n_people", "pet_found", "pet_score", "pet_area", "pet_offcenter"]
+PF_QUALITY = [f"{c}_{s}" for c in _PF_TECH for s in ("first", "mean")]
+PF_DETECT = [f"{c}_{s}" for c in _PF_DET for s in ("first", "mean")]
+PF_EMB = [f"emb_{i}" for i in range(512)]
+
+
+def petfinder_listing_table(df: pd.DataFrame, img: pd.DataFrame, emb: np.ndarray | None = None):
+    """One row per listing: metadata + photo aggregates (cover photo, mean)."""
+    out = df.copy()
+    name = out["Name"].fillna("").str.strip().str.lower()
+    out["has_name"] = (~name.isin(["", "no name", "no name yet", "none"])).astype(int)
+    out["desc_len"] = out["Description"].fillna("").str.len()
+    out["is_pure"] = ((out["Breed2"] == 0) & (out["Breed1"] != 307)).astype(int)
+    cols = _PF_TECH + _PF_DET + (["quality"] if "quality" in img else [])
+    first = img.sort_values("photo_num").groupby("PetID")[cols].first().add_suffix("_first")
+    mean = img.groupby("PetID")[cols].mean().add_suffix("_mean")
+    out = out.join(first, on="PetID").join(mean, on="PetID")
+    if emb is not None:
+        e = pd.DataFrame(emb.astype(np.float32), columns=PF_EMB).groupby(img["PetID"].to_numpy()).mean()
+        out = out.join(e, on="PetID")
+    return out
+
+
+# --- ordinal prediction via regression + learned cut-points (Kaggle approach) ---
+def fit_cutpoints(y, pred, n_classes: int = 5, n_rounds: int = 3):
+    """Cut-points maximizing QWK, by coordinate search from class-share quantiles."""
+    y, pred = np.asarray(y), np.asarray(pred)
+    cuts = np.quantile(pred, np.cumsum(np.bincount(y, minlength=n_classes) / len(y))[:-1])
+    grid = np.quantile(pred, np.linspace(.005, .995, 80))
+
+    def q(c):
+        return cohen_kappa_score(y, np.digitize(pred, c), weights="quadratic")
+    best = q(cuts)
+    for _ in range(n_rounds):
+        for i in range(len(cuts)):
+            lo = cuts[i - 1] if i else -np.inf
+            hi = cuts[i + 1] if i + 1 < len(cuts) else np.inf
+            for g in grid[(grid > lo) & (grid < hi)]:
+                c = cuts.copy()
+                c[i] = g
+                s = q(c)
+                if s > best:
+                    best, cuts = s, c
+    return cuts
+
+
+class CutpointRegressor(BaseEstimator):
+    """Ordinal classifier: regressor + QWK cut-points learned from
+    rescuer-grouped out-of-fold predictions within the training data."""
+
+    def __init__(self, pipe, n_inner: int = 3):
+        self.pipe, self.n_inner = pipe, n_inner
+
+    def fit(self, X, y, groups):
+        from sklearn.base import clone
+        from sklearn.model_selection import GroupKFold
+        y, groups = np.asarray(y), np.asarray(groups)
+        oof = np.zeros(len(y))
+        for a, b in GroupKFold(self.n_inner).split(X, y, groups):
+            oof[b] = clone(self.pipe).fit(X.iloc[a], y[a]).predict(X.iloc[b])
+        self.cuts_ = fit_cutpoints(y, oof)
+        self.pipe_ = clone(self.pipe).fit(X, y)
+        return self
+
+    def predict(self, X):
+        return np.digitize(self.pipe_.predict(X), self.cuts_)
+
+
+def petfinder_preprocessor(features: list, n_pca: int = 32, scale: bool = False):
+    """Rare-level grouping + one-hot for categoricals; median impute for numerics;
+    scaled PCA for CNN embeddings. All fit on training folds only."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.decomposition import PCA
+    from sklearn.impute import SimpleImputer
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+    cat = [f for f in features if f in PF_CATEGORICAL]
+    emb = [f for f in features if f in PF_EMB]
+    num = [f for f in features if f not in cat and f not in emb]
+    parts = []
+    if num:
+        steps = [("imp", SimpleImputer(strategy="median"))] + ([("sc", StandardScaler())] if scale else [])
+        parts.append(("num", Pipeline(steps), num))
+    if cat:
+        parts.append(("cat", Pipeline([("rare", RareLevelGrouper(min_count=40)),
+                                       ("oh", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]), cat))
+    if emb:
+        parts.append(("emb", Pipeline([("imp", SimpleImputer()), ("sc", StandardScaler()),
+                                       ("pca", PCA(n_pca, random_state=SEED))]), emb))
+    return ColumnTransformer(parts)

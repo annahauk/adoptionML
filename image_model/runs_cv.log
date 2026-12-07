@@ -1,0 +1,65 @@
+photo cache ready (0s)
+frozen_aug_cos_e12: dev photos 38,477, holdout photos 10,546, device mps, args {'tag': 'frozen_aug_cos_e12', 'folds': [1, 2, 3, 4], 'mode': 'frozen', 'aug': 1, 'sched': 'cosine', 'epochs': 12, 'patience': 3, 'size': 160, 'bs': 64, 'lr': 0.0001, 'lr_head': 0.001, 'wd': 0.0001, 'max_photos': 6, 'limit': None, 'predict_holdout': True}
+{'fold': 1, 'epoch': 1, 'train_loss': 0.7026, 'inner_val_loss': 0.6129, 'inner_val_listing_rmse': 1.2164, 'inner_val_listing_spearman': 0.1455, 'lr_body': np.float64(0.001), 'seconds': 18.5412}
+{'fold': 1, 'epoch': 2, 'train_loss': 0.5752, 'inner_val_loss': 0.564, 'inner_val_listing_rmse': 1.1564, 'inner_val_listing_spearman': 0.1814, 'lr_body': np.float64(0.001), 'seconds': 18.1054}
+{'fold': 1, 'epoch': 3, 'train_loss': 0.5643, 'inner_val_loss': 0.5848, 'inner_val_listing_rmse': 1.1822, 'inner_val_listing_spearman': 0.2002, 'lr_body': np.float64(0.0009), 'seconds': 18.0223}
+{'fold': 1, 'epoch': 4, 'train_loss': 0.5593, 'inner_val_loss': 0.5909, 'inner_val_listing_rmse': 1.186, 'inner_val_listing_spearman': 0.2059, 'lr_body': np.float64(0.0008), 'seconds': 17.8776}
+{'fold': 1, 'epoch': 5, 'train_loss': 0.5605, 'inner_val_loss': 0.6119, 'inner_val_listing_rmse': 1.2188, 'inner_val_listing_spearman': 0.222, 'lr_body': np.float64(0.0007), 'seconds': 17.8155}
+{'fold': 1, 'epoch': 6, 'train_loss': 0.5575, 'inner_val_loss': 0.6423, 'inner_val_listing_rmse': 1.2612, 'inner_val_listing_spearman': 0.2192, 'lr_body': np.float64(0.0005), 'seconds': 17.9581}
+{'fold': 1, 'epoch': 7, 'train_loss': 0.5531, 'inner_val_loss': 0.6001, 'inner_val_listing_rmse': 1.2045, 'inner_val_listing_spearman': 0.2085, 'lr_body': np.float64(0.0004), 'seconds': 17.9412}
+{'fold': 1, 'epoch': 8, 'train_loss': 0.5489, 'inner_val_loss': 0.5736, 'inner_val_listing_rmse': 1.1678, 'inner_val_listing_spearman': 0.2173, 'lr_body': np.float64(0.0003), 'seconds': 17.9446}
+early stop
+{'fold': 2, 'epoch': 1, 'train_loss': 0.7039, 'inner_val_loss': 0.5305, 'inner_val_listing_rmse': 1.111, 'inner_val_listing_spearman': 0.1968, 'lr_body': np.float64(0.001), 'seconds': 18.7821}
+{'fold': 2, 'epoch': 2, 'train_loss': 0.5663, 'inner_val_loss': 0.5037, 'inner_val_listing_rmse': 1.0828, 'inner_val_listing_spearman': 0.2233, 'lr_body': np.float64(0.001), 'seconds': 18.608}
+{'fold': 2, 'epoch': 3, 'train_loss': 0.5559, 'inner_val_loss': 0.4974, 'inner_val_listing_rmse': 1.0705, 'inner_val_listing_spearman': 0.2278, 'lr_body': np.float64(0.0009), 'seconds': 18.5895}
+{'fold': 2, 'epoch': 4, 'train_loss': 0.5507, 'inner_val_loss': 0.4988, 'inner_val_listing_rmse': 1.0755, 'inner_val_listing_spearman': 0.2253, 'lr_body': np.float64(0.0008), 'seconds': 18.5013}
+{'fold': 2, 'epoch': 5, 'train_loss': 0.5494, 'inner_val_loss': 0.5173, 'inner_val_listing_rmse': 1.1061, 'inner_val_listing_spearman': 0.2436, 'lr_body': np.float64(0.0007), 'seconds': 18.4516}
+{'fold': 2, 'epoch': 6, 'train_loss': 0.5464, 'inner_val_loss': 0.5742, 'inner_val_listing_rmse': 1.1894, 'inner_val_listing_spearman': 0.2348, 'lr_body': np.float64(0.0005), 'seconds': 18.5008}
+{'fold': 2, 'epoch': 7, 'train_loss': 0.5436, 'inner_val_loss': 0.5143, 'inner_val_listing_rmse': 1.0989, 'inner_val_listing_spearman': 0.2392, 'lr_body': np.float64(0.0004), 'seconds': 18.489}
+{'fold': 2, 'epoch': 8, 'train_loss': 0.5406, 'inner_val_loss': 0.5501, 'inner_val_listing_rmse': 1.1524, 'inner_val_listing_spearman': 0.2376, 'lr_body': np.float64(0.0003), 'seconds': 18.6421}
+early stop
+{'fold': 3, 'epoch': 1, 'train_loss': 0.7937, 'inner_val_loss': 0.6026, 'inner_val_listing_rmse': 1.2007, 'inner_val_listing_spearman': 0.2704, 'lr_body': np.float64(0.001), 'seconds': 18.8713}
+{'fold': 3, 'epoch': 2, 'train_loss': 0.5661, 'inner_val_loss': 0.5945, 'inner_val_listing_rmse': 1.1876, 'inner_val_listing_spearman': 0.3215, 'lr_body': np.float64(0.001), 'seconds': 18.7945}
+{'fold': 3, 'epoch': 3, 'train_loss': 0.5547, 'inner_val_loss': 0.6122, 'inner_val_listing_rmse': 1.2039, 'inner_val_listing_spearman': 0.2928, 'lr_body': np.float64(0.0009), 'seconds': 18.7335}
+{'fold': 3, 'epoch': 4, 'train_loss': 0.5478, 'inner_val_loss': 0.5868, 'inner_val_listing_rmse': 1.1837, 'inner_val_listing_spearman': 0.3113, 'lr_body': np.float64(0.0008), 'seconds': 18.8077}
+{'fold': 3, 'epoch': 5, 'train_loss': 0.5466, 'inner_val_loss': 0.5994, 'inner_val_listing_rmse': 1.1921, 'inner_val_listing_spearman': 0.3206, 'lr_body': np.float64(0.0007), 'seconds': 18.8607}
+early stop
+{'fold': 4, 'epoch': 1, 'train_loss': 0.7207, 'inner_val_loss': 0.6205, 'inner_val_listing_rmse': 1.2105, 'inner_val_listing_spearman': 0.3067, 'lr_body': np.float64(0.001), 'seconds': 17.7718}
+{'fold': 4, 'epoch': 2, 'train_loss': 0.5828, 'inner_val_loss': 0.6103, 'inner_val_listing_rmse': 1.1963, 'inner_val_listing_spearman': 0.2826, 'lr_body': np.float64(0.001), 'seconds': 17.7894}
+{'fold': 4, 'epoch': 3, 'train_loss': 0.5725, 'inner_val_loss': 0.5605, 'inner_val_listing_rmse': 1.1564, 'inner_val_listing_spearman': 0.3317, 'lr_body': np.float64(0.0009), 'seconds': 17.7408}
+{'fold': 4, 'epoch': 4, 'train_loss': 0.5637, 'inner_val_loss': 0.5676, 'inner_val_listing_rmse': 1.1541, 'inner_val_listing_spearman': 0.3394, 'lr_body': np.float64(0.0008), 'seconds': 17.7294}
+{'fold': 4, 'epoch': 5, 'train_loss': 0.5629, 'inner_val_loss': 0.6037, 'inner_val_listing_rmse': 1.1948, 'inner_val_listing_spearman': 0.3358, 'lr_body': np.float64(0.0007), 'seconds': 17.6026}
+{'fold': 4, 'epoch': 6, 'train_loss': 0.5615, 'inner_val_loss': 0.5627, 'inner_val_listing_rmse': 1.1534, 'inner_val_listing_spearman': 0.3472, 'lr_body': np.float64(0.0005), 'seconds': 17.7035}
+{'fold': 4, 'epoch': 7, 'train_loss': 0.5587, 'inner_val_loss': 0.5698, 'inner_val_listing_rmse': 1.1578, 'inner_val_listing_spearman': 0.3308, 'lr_body': np.float64(0.0004), 'seconds': 17.6886}
+{'fold': 4, 'epoch': 8, 'train_loss': 0.5575, 'inner_val_loss': 0.5731, 'inner_val_listing_rmse': 1.1583, 'inner_val_listing_spearman': 0.3352, 'lr_body': np.float64(0.0003), 'seconds': 17.8252}
+{'fold': 4, 'epoch': 9, 'train_loss': 0.5547, 'inner_val_loss': 0.5728, 'inner_val_listing_rmse': 1.1594, 'inner_val_listing_spearman': 0.3375, 'lr_body': np.float64(0.0002), 'seconds': 17.63}
+early stop
+photo cache ready (0s)
+partial_aug_cos: dev photos 38,477, holdout photos 10,546, device mps, args {'tag': 'partial_aug_cos', 'folds': [1, 2, 3, 4], 'mode': 'partial', 'aug': 1, 'sched': 'cosine', 'epochs': 8, 'patience': 2, 'size': 160, 'bs': 64, 'lr': 0.0001, 'lr_head': 0.001, 'wd': 0.0001, 'max_photos': 6, 'limit': None, 'predict_holdout': True}
+{'fold': 1, 'epoch': 1, 'train_loss': 0.6837, 'inner_val_loss': 0.609, 'inner_val_listing_rmse': 1.1983, 'inner_val_listing_spearman': 0.2388, 'lr_body': np.float64(0.0001), 'seconds': 24.1095}
+{'fold': 1, 'epoch': 2, 'train_loss': 0.5224, 'inner_val_loss': 0.672, 'inner_val_listing_rmse': 1.2831, 'inner_val_listing_spearman': 0.266, 'lr_body': np.float64(0.0001), 'seconds': 23.5343}
+{'fold': 1, 'epoch': 3, 'train_loss': 0.4765, 'inner_val_loss': 0.5942, 'inner_val_listing_rmse': 1.1783, 'inner_val_listing_spearman': 0.2392, 'lr_body': np.float64(0.0001), 'seconds': 23.5766}
+{'fold': 1, 'epoch': 4, 'train_loss': 0.4239, 'inner_val_loss': 0.6539, 'inner_val_listing_rmse': 1.2489, 'inner_val_listing_spearman': 0.2721, 'lr_body': np.float64(0.0001), 'seconds': 23.5444}
+{'fold': 1, 'epoch': 5, 'train_loss': 0.3717, 'inner_val_loss': 0.6677, 'inner_val_listing_rmse': 1.2624, 'inner_val_listing_spearman': 0.2744, 'lr_body': np.float64(0.0), 'seconds': 23.5289}
+{'fold': 1, 'epoch': 6, 'train_loss': 0.3241, 'inner_val_loss': 0.6543, 'inner_val_listing_rmse': 1.2407, 'inner_val_listing_spearman': 0.2729, 'lr_body': np.float64(0.0), 'seconds': 23.5469}
+{'fold': 1, 'epoch': 7, 'train_loss': 0.2901, 'inner_val_loss': 0.6337, 'inner_val_listing_rmse': 1.215, 'inner_val_listing_spearman': 0.2652, 'lr_body': np.float64(0.0), 'seconds': 23.5692}
+early stop
+{'fold': 2, 'epoch': 1, 'train_loss': 0.6479, 'inner_val_loss': 0.5135, 'inner_val_listing_rmse': 1.0902, 'inner_val_listing_spearman': 0.2384, 'lr_body': np.float64(0.0001), 'seconds': 24.2396}
+{'fold': 2, 'epoch': 2, 'train_loss': 0.5091, 'inner_val_loss': 0.5209, 'inner_val_listing_rmse': 1.1076, 'inner_val_listing_spearman': 0.239, 'lr_body': np.float64(0.0001), 'seconds': 24.2198}
+{'fold': 2, 'epoch': 3, 'train_loss': 0.4612, 'inner_val_loss': 0.5301, 'inner_val_listing_rmse': 1.1124, 'inner_val_listing_spearman': 0.2398, 'lr_body': np.float64(0.0001), 'seconds': 24.2138}
+{'fold': 2, 'epoch': 4, 'train_loss': 0.4107, 'inner_val_loss': 0.5525, 'inner_val_listing_rmse': 1.1361, 'inner_val_listing_spearman': 0.2567, 'lr_body': np.float64(0.0001), 'seconds': 24.2292}
+{'fold': 2, 'epoch': 5, 'train_loss': 0.3566, 'inner_val_loss': 0.5664, 'inner_val_listing_rmse': 1.1433, 'inner_val_listing_spearman': 0.2195, 'lr_body': np.float64(0.0), 'seconds': 24.2131}
+{'fold': 2, 'epoch': 6, 'train_loss': 0.3101, 'inner_val_loss': 0.5631, 'inner_val_listing_rmse': 1.1325, 'inner_val_listing_spearman': 0.2285, 'lr_body': np.float64(0.0), 'seconds': 24.2025}
+early stop
+{'fold': 3, 'epoch': 1, 'train_loss': 0.718, 'inner_val_loss': 0.6183, 'inner_val_listing_rmse': 1.2191, 'inner_val_listing_spearman': 0.303, 'lr_body': np.float64(0.0001), 'seconds': 24.9755}
+{'fold': 3, 'epoch': 2, 'train_loss': 0.5068, 'inner_val_loss': 0.5814, 'inner_val_listing_rmse': 1.1722, 'inner_val_listing_spearman': 0.3296, 'lr_body': np.float64(0.0001), 'seconds': 24.8849}
+{'fold': 3, 'epoch': 3, 'train_loss': 0.4614, 'inner_val_loss': 0.6152, 'inner_val_listing_rmse': 1.2033, 'inner_val_listing_spearman': 0.328, 'lr_body': np.float64(0.0001), 'seconds': 24.842}
+{'fold': 3, 'epoch': 4, 'train_loss': 0.4115, 'inner_val_loss': 0.6221, 'inner_val_listing_rmse': 1.1986, 'inner_val_listing_spearman': 0.3094, 'lr_body': np.float64(0.0001), 'seconds': 24.8293}
+early stop
+{'fold': 4, 'epoch': 1, 'train_loss': 0.6921, 'inner_val_loss': 0.5951, 'inner_val_listing_rmse': 1.1802, 'inner_val_listing_spearman': 0.3123, 'lr_body': np.float64(0.0001), 'seconds': 23.4002}
+{'fold': 4, 'epoch': 2, 'train_loss': 0.5251, 'inner_val_loss': 0.5825, 'inner_val_listing_rmse': 1.1578, 'inner_val_listing_spearman': 0.3644, 'lr_body': np.float64(0.0001), 'seconds': 23.3504}
+{'fold': 4, 'epoch': 3, 'train_loss': 0.4771, 'inner_val_loss': 0.5812, 'inner_val_listing_rmse': 1.1538, 'inner_val_listing_spearman': 0.3441, 'lr_body': np.float64(0.0001), 'seconds': 23.3391}
+{'fold': 4, 'epoch': 4, 'train_loss': 0.4212, 'inner_val_loss': 0.579, 'inner_val_listing_rmse': 1.1437, 'inner_val_listing_spearman': 0.3672, 'lr_body': np.float64(0.0001), 'seconds': 23.3692}
+{'fold': 4, 'epoch': 5, 'train_loss': 0.3685, 'inner_val_loss': 0.6177, 'inner_val_listing_rmse': 1.1851, 'inner_val_listing_spearman': 0.3268, 'lr_body': np.float64(0.0), 'seconds': 23.3455}
+{'fold': 4, 'epoch': 6, 'train_loss': 0.3156, 'inner_val_loss': 0.6126, 'inner_val_listing_rmse': 1.1703, 'inner_val_listing_spearman': 0.3243, 'lr_body': np.float64(0.0), 'seconds': 23.3339}
+early stop

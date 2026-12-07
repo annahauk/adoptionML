@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Rating</title>
+<style>
+  :root { --bg:#ffffff; --ink:#191919; --ink2:#555; --line:#ddd; --accent:#A32638; --good:#1d7a3a; --ok:#9a6a00; --bad:#a32638; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161616; --ink:#eee; --ink2:#aaa; --line:#333; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, -apple-system, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:16px; display:grid; grid-template-columns: 1fr 320px; gap:20px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .muted { color:var(--ink2); }
+  .stage { display:flex; flex-direction:column; gap:10px; }
+  .imgbox { background:#000; border-radius:8px; display:flex; align-items:center; justify-content:center; height:min(70vh, 640px); }
+  .imgbox img { max-width:100%; max-height:100%; }
+  .btns { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
+  button { font:inherit; padding:12px 8px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  button.sel { outline:3px solid var(--accent); }
+  .b1 { border-color:var(--bad); } .b2 { border-color:var(--ok); } .b3 { border-color:var(--good); }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; } .bar > div { height:100%; background:var(--accent); }
+  aside { border:1px solid var(--line); border-radius:8px; padding:14px; align-self:start; }
+  aside h2 { font-size:15px; margin:12px 0 4px; } aside h2:first-child { margin-top:0; }
+  aside ul { margin:4px 0; padding-left:18px; }
+  input { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink); width:100%; }
+  kbd { border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:13px; }
+  .row { display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<main>
+  <section class="stage">
+    <div class="row"><h1>Rate each listing photo</h1><span id="prog" class="muted"></span></div>
+    <div class="bar"><div id="barfill" style="width:0"></div></div>
+    <div class="imgbox"><img id="img" alt="Listing photo to rate"></div>
+    <div class="btns">
+      <button class="b1" data-v="bad">1 · Bad</button>
+      <button class="b2" data-v="okay">2 · Okay</button>
+      <button class="b3" data-v="good">3 · Good</button>
+      <button data-v="unsure">U · Can't tell</button>
+    </div>
+    <div class="row">
+      <button id="back">← Back</button>
+      <span id="overlapnote" class="muted"></span>
+      <button id="dl">Download ratings CSV</button>
+    </div>
+  </section>
+  <aside>
+    <h2>Your name</h2>
+    <input id="rater" placeholder="e.g. Anna" autocomplete="off">
+    <p class="muted">Ratings save in this browser as you go. Download the CSV when done.</p>
+    <h2>Judge the <em>photo</em>, not the pet</h2>
+    <p>Would this photo do a good job showing this animal to an adopter? Ignore how cute or what breed it is.</p>
+    <h2>Good</h2>
+    <ul><li>Pet clearly visible and in focus</li><li>Well lit, not too dark or washed out</li><li>Pet fills a reasonable part of the frame; face visible</li></ul>
+    <h2>Okay</h2>
+    <ul><li>Usable but with one clear flaw (a bit dark, slightly blurry, small, partly hidden, cluttered)</li></ul>
+    <h2>Bad</h2>
+    <ul><li>Dark, blurry, or the pet is tiny, hidden, behind heavy bars</li><li>Or it isn't really a photo of the pet (document, text, collage)</li></ul>
+    <h2>Keys</h2>
+    <p><kbd>1</kbd> bad · <kbd>2</kbd> okay · <kbd>3</kbd> good · <kbd>U</kbd> can't tell · <kbd>←</kbd> back</p>
+    <p class="muted">Don't look up scores or discuss photos with other raters until everyone is done.</p>
+  </aside>
+</main>
+<script>
+const ITEMS = __ITEMS__; const OVERLAP = __OVERLAP__;
+const $ = id => document.getElementById(id);
+let rater = "", R = {}, i = 0;
+const key = () => "photo-ratings::" + (rater || "anon");
+function load() { try { R = JSON.parse(localStorage.getItem(key()) || "{}"); } catch (e) { R = {}; }
+  i = ITEMS.findIndex(it => !(it.item in R)); if (i < 0) i = ITEMS.length - 1; show(); }
+function save() { try { localStorage.setItem(key(), JSON.stringify(R)); localStorage.setItem("photo-ratings::last", rater); } catch (e) {} }
+function show() {
+  const it = ITEMS[i]; $("img").src = it.src;
+  const n = Object.keys(R).length; $("prog").textContent = `Photo ${i + 1} of ${ITEMS.length} · ${n} rated`;
+  $("barfill").style.width = (100 * n / ITEMS.length) + "%";
+  $("overlapnote").textContent = it.item <= OVERLAP ? `Overlap set (items 1–${OVERLAP}): every rater does these` : "";
+  document.querySelectorAll("[data-v]").forEach(b => b.classList.toggle("sel", R[it.item]?.rating === b.dataset.v));
+}
+function rate(v) { if (!rater) { $("rater").focus(); alert("Type your name first."); return; }
+  const it = ITEMS[i]; R[it.item] = { rating: v, t: new Date().toISOString() }; save();
+  if (i < ITEMS.length - 1) i++; show(); }
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => rate(b.dataset.v));
+$("back").onclick = () => { if (i > 0) i--; show(); };
+$("rater").onchange = e => { rater = e.target.value.trim(); load(); };
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return;
+  const m = { "1": "bad", "2": "okay", "3": "good", "u": "unsure", "U": "unsure" }[e.key];
+  if (m) rate(m); else if (e.key === "ArrowLeft") $("back").click(); });
+$("dl").onclick = () => {
+  const rows = ["rater,item,PetID,photo_num,rating,timestamp"].concat(ITEMS.filter(it => it.item in R)
+    .map(it => [rater, it.item, it.pet, it.photo, R[it.item].rating, R[it.item].t].join(",")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+  a.download = `ratings_${(rater || "anon").replace(/\W+/g, "_")}.csv`; a.click(); };
+try { rater = localStorage.getItem("photo-ratings::last") || ""; } catch (e) {}
+$("rater").value = rater; load();
+</script>
+</body>
+</html>

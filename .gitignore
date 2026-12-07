@@ -12,3 +12,8 @@ data/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# Local photo-rating page (embeds Kaggle PetFinder photos; do not commit)
+image_model/rating/rate_photos.html
+image_model/rating/ratings_*.csv
+dashboard/models/

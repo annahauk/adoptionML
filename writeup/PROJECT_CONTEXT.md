@@ -4,6 +4,8 @@ This is a briefing for an assistant helping write and edit the research write-up
 
 Last updated: 2026-11-24. If the repo files disagree with this document, trust the repo.
 
+**Newer and more complete:** `writeup/PROJECT_HANDBOOK.md` (2026-12-06) covers everything here plus the later work: PCA notebooks 02–05, image notebooks 04–08, the poster, the bug log, and a glossary. `PCA/FINDINGS.md` and `image_model/FINDINGS.md` give per-area detail. Where this file is silent or out of date, use the handbook.
+
 ---
 
 ## 1. Writing rules (read first)
@@ -330,6 +332,42 @@ Same split and tuned settings. "Species-specific" means a dog-only model for dog
 - CIs reflect test-set sampling only, not refitting or drift. Val vs test also differ in training data (pre-2022 vs pre-2023), so the change is not purely drift.
 - Stays without an outcome are excluded, which slightly under-represents very long stays near the end of the window.
 
+### 6i. PetFinder photos and adoption speed (`image_model/` notebooks 01-03)
+
+Separate from Austin. 14,993 Malaysian listings, 58,311 photos. `AdoptionSpeed` (0-4) is time from listing to adoption, not Austin stay length. 80/20 dev/holdout (11,804 / 3,189) grouped by rescuer; no dates exist, so no time split. Photo features: technical statistics, Faster R-CNN MobileNet pet/person detection, ResNet-18 embeddings (32 PCA components). `RescuerID` is never a feature.
+
+**Photo features and score**
+- 14,652 of 14,993 listings have photos. The detector finds a pet in 96% of dev photos; inspected misses include held puppies, caged pets and newborns. It detects whole animals, not faces.
+- 25 identical photos occur in both dev and holdout despite rescuer grouping (effect on the holdout score: none, see notebook 03).
+- The quality score orders photos sensibly by eye (12 low and 12 high examples) but is **not validated against human ratings**.
+- Unadjusted, listings with more photos are less often left unadopted, while higher cover-photo scores go with *slower* adoption. Notebook 02 tests both with controls.
+
+**Photo effects (research question)**
+- **Photo count, not adopted after 100 days:** OR 0.83 per doubling (95% CI 0.78-0.88) adjusted; within rescuer -1.3 points (-2.4, -0.2).
+- **Photo count, adopted within 30 days:** no adjusted association (OR 0.99, 0.94-1.05); within rescuer -2.8 points (-4.8, -0.8). More photos go with eventual, not faster, adoption. Photos may have been added while a pet waited.
+- **Quality score:** no evidence of benefit. Not adopted: OR 1.08 per SD (1.02-1.15); adopted within 30 days: OR 0.91 (0.86-0.97).
+- **Post hoc:** resolution carries most of this (OR 1.15, 1.08-1.23) and may reflect upload date or device. Without it the not-adopted association is OR 1.01 (0.95-1.07), though within rescuer +1.2 points (0.2, 2.2) remains. Do not conclude that better photos hurt or help.
+- Person or detected pet in the cover photo: no clear adjusted association.
+
+**Predicting AdoptionSpeed (dev 5-fold CV QWK, gradient boosting + cut-points)**
+
+| Features | QWK |
+|---|---|
+| Metadata | 0.356 |
+| Metadata + photo count | 0.362 |
+| + quality / + detection / + both | 0.360 / 0.361 / 0.365 |
+| + CNN | 0.390 |
+| + all photo features | 0.396 |
+| CNN only / quality + detection only / count only | 0.288 / 0.142 / 0.029 |
+
+- **Holdout (scored once):** RF/ET/GB average QWK 0.422 (95% CI 0.377-0.457); tuned GB with all photo features 0.416 (0.371-0.452); majority class 0.
+- **Photos add predictive signal:** all photo features vs metadata + count: +0.033 (0.017, 0.050) in dev CV and +0.049 (0.022, 0.075) on holdout.
+- **The signal is in CNN embeddings** (+0.028, 0.015-0.042). Handcrafted quality (-0.002), detection (-0.001) and both together (+0.003) have CIs spanning 0. Embeddings likely encode breed, age and appearance as well as photo style, so this is **not** evidence that photo quality matters.
+- **Photo count** adds little: +0.007 (-0.002, 0.015) CV; +0.016 (-0.001, 0.029) holdout.
+- Regression + cut-points beats plain classifiers on QWK (0.396 vs 0.347 for GB) but has lower accuracy (0.358 vs 0.382): it optimizes the ordinal metric.
+- Accuracy is only 0.36 (majority 0.28). Holdout QWK is higher for dogs (0.44) than cats (0.38).
+- **Limits:** one rescuer-grouped holdout; CIs exclude retraining variation; tuning was 15 candidates on the same CV used for comparison; not comparable to the Kaggle leaderboard; no dates, so no test of future performance. Dropping 15 holdout listings that share a photo with dev leaves GB QWK unchanged (0.416 vs 0.417).
+
 ## 7. Decisions and caveats
 
 - **`has_name` is kept as a feature (team decision).** Evidence that it may leak: the Name field is one current-name value copied onto every record. It is identical across all of an animal's stays and between intake and outcome rows. Among strays, 93.5% of those returned to their owner have a name vs 16% of those transferred. The write-up should state this caveat and report results with and without the feature (numbers in 6a and 6b).
@@ -351,17 +389,17 @@ Same split and tuned settings. "Species-specific" means a dog-only model for dog
 - **"Parte's work"** (cited in the paper above): Austin Animal Center outcomes, XGBoost, **65.33%** accuracy. The closest prior result on our data; split not described.
 - **Bradley & Rajendran (2021), BMC Veterinary Research:** a two-phase approach to predicting length of stay and shelter allocation. Relevant to our length-of-stay work.
 - **IEEE doc 10019608:** "Predicting Animal Shelter Pet Adoption Times and Feature Importance Analysis using CatBoost". Uses Austin data 2013–Jul 2022 with binary adoption time (<15 vs >15 days). Close to our planned binary long-stay model. Check its split method before comparing.
-- **PetFinder competition:** top entries reach only about 0.45 QWK on 5-class AdoptionSpeed, so very high accuracy on that task signals leakage.
+- **PetFinder competition:** top entries are said to reach about 0.45 QWK on 5-class AdoptionSpeed (from memory, NOT verified: check the leaderboard before citing).
 
 Get exact BibTeX from the publisher or Google Scholar; don't reconstruct it from memory.
 
 ## 9. Status and planned work
 
-- Done: Austin cleaning and join, EDA, leakage-safe features, time-grouped split, length-of-stay model comparison (untuned and tuned), dogs-vs-cats comparison, outcome baselines, length-of-stay feature importance and predictability diagnostics, dog breed PCA segmentation, outcome-prediction model comparison (untuned and tuned) and analysis, final test-set evaluation.
+- Done: Austin cleaning and join, EDA, leakage-safe features, time-grouped split, length-of-stay model comparison (untuned and tuned), dogs-vs-cats comparison, outcome baselines, length-of-stay feature importance and predictability diagnostics, dog breed PCA segmentation, outcome-prediction model comparison (untuned and tuned) and analysis, final test-set evaluation, PetFinder photo features, photo-effect analysis and adoption-speed models.
 - Next:
   - probability calibration of the at-risk flag before showing percentages in the dashboard;
   - a binary long-stay (≥ 30 days) model, and/or survival analysis.
-- Later: PetFinder photo-quality features and ablation; breed segment as a model feature; Bayesian intake forecasting (seasonal); Streamlit dashboard; a subgroup check (breed, color).
+- Later: visible-face detection for PetFinder photos; human validation of the photo score; breed segment as a model feature; Bayesian intake forecasting (seasonal); Streamlit dashboard; a subgroup check (breed, color).
 
 ## 10. Suggested paper outline
 
