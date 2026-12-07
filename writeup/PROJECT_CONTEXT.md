@@ -4,6 +4,8 @@ This is a briefing for an assistant helping write and edit the research write-up
 
 Last updated: 2026-11-24. If the repo files disagree with this document, trust the repo.
 
+**Newer and more complete:** `writeup/PROJECT_HANDBOOK.md` (2026-12-06) covers everything here plus the later work: PCA notebooks 02–05, image notebooks 04–08, the poster, the bug log, and a glossary. `PCA/FINDINGS.md` and `image_model/FINDINGS.md` give per-area detail. Where this file is silent or out of date, use the handbook.
+
 ---
 
 ## 1. Writing rules (read first)
