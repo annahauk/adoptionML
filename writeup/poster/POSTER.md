@@ -104,6 +104,7 @@
 - **A "better" photo did not help.**
   - Our score's small negative link came from **image resolution**, which likely reflects the camera or upload date, not how good the photo looks.
   - Without resolution, there is no effect.
+  - We also rated 200 photos ourselves (good / okay / bad) and trained a model to score photos the way a person does. Its score showed **no link** with adoption either.
 - **A visible face, a person in the shot, or a clearly detected pet:** no clear effect.
 - **Takeaway for shelters:** post **several photos**. What the photo *shows* (the animal itself) matters more than how polished it is.
 - *These are associations, not causes:* rescuers may add photos while a pet waits.

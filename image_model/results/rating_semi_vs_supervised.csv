@@ -1,0 +1,9 @@
+features,method,metric,mean diff,folds better
+handcrafted + detector,self-training,spearman,0.00379429611837835,4/25
+handcrafted + detector,self-training,macro_f1,-0.012277056277056273,0/25
+handcrafted + detector,label spreading,spearman,-0.05094375587276505,9/25
+handcrafted + detector,label spreading,macro_f1,0.12334120157616693,24/25
+both,self-training,spearman,-0.010179581686969814,9/25
+both,self-training,macro_f1,0.01178864586327464,9/25
+both,label spreading,spearman,-0.14918933601651427,6/25
+both,label spreading,macro_f1,-0.018689385986836685,11/25
